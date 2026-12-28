@@ -19,12 +19,17 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 weights = models.MobileNet_V3_Small_Weights.DEFAULT
 data = datasets.ImageFolder(DATA, transform=weights.transforms())
 
+TRAIN_SPLIT = 0.8
+
 train_ids, test_ids = [], []
 for c in range(len(data.classes)):
     ids = [i for i, t in enumerate(data.targets) if t == c]
-    ids = random.sample(ids, PER_CLASS)
-    train_ids += ids[:80]
-    test_ids += ids[80:]
+    ids = random.sample(ids, min(PER_CLASS, len(ids)))
+    split = int(len(ids) * TRAIN_SPLIT)
+    train_ids += ids[:split]
+    test_ids += ids[split:]
+
+print(f"Classes: {len(data.classes)}, train: {len(train_ids)}, test: {len(test_ids)}")
 
 train_loader = DataLoader(Subset(data, train_ids), batch_size=BATCH, shuffle=True)
 test_loader = DataLoader(Subset(data, test_ids), batch_size=BATCH)
